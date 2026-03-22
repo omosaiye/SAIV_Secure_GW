@@ -1,9 +1,12 @@
 FROM python:3.11-slim
 
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
 COPY backend/pyproject.toml /app/pyproject.toml
-RUN pip install --upgrade pip && pip install .
+RUN pip install --upgrade pip setuptools wheel && pip install .
 
 COPY backend /app
 

@@ -1,20 +1,26 @@
-version: "3.9"
+
 
 services:
   api:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    container_name: saiv-api
     ports:
-      - "8000:8000"
-    volumes:
-      - ./backend:/app
+      - "8001:8000"
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+psycopg://saiv:saiv@postgres:5432/saiv
+      REDIS_URL: redis://redis:6379/0
+      LOCAL_MODEL_URL: http://model-local:11434
+      FRONTIER_MODEL_ENABLED: "false"
     depends_on:
       - postgres
       - redis
 
   postgres:
     image: postgres:16
+    container_name: saiv-postgres
     environment:
       POSTGRES_USER: saiv
       POSTGRES_PASSWORD: saiv
@@ -24,5 +30,22 @@ services:
 
   redis:
     image: redis:7
+    container_name: saiv-redis
     ports:
       - "6379:6379"
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: saiv-worker
+    command: ["dramatiq", "app.workers.worker"]
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+psycopg://saiv:saiv@postgres:5432/saiv
+      REDIS_URL: redis://redis:6379/0
+      LOCAL_MODEL_URL: http://model-local:11434
+      FRONTIER_MODEL_ENABLED: "false"
+    depends_on:
+      - postgres
+      - redis
