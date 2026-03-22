@@ -1,0 +1,30 @@
+[project]
+name = "saiv-backend"
+version = "0.1.0"
+description = "SAIV AI Security Gateway backend"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic",
+  "sqlalchemy",
+  "alembic",
+  "psycopg[binary]",
+  "redis",
+  "dramatiq[redis]",
+  "httpx",
+  "pymupdf",
+  "python-docx",
+  "trafilatura",
+  "beautifulsoup4",
+  "python-multipart",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+  "ruff",
+]
+
+[tool.ruff]
+line-length = 100
