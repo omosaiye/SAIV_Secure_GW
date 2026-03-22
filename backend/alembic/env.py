@@ -19,12 +19,16 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+from app.core.config import settings  # noqa: E402
+
+config.set_main_option("sqlalchemy.url", settings.database_url)
+
 # add your model's MetaData object here
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-from app.infrastructure.db.base import Base
-from app.infrastructure.db import models  # noqa: F401
+from app.infrastructure.db.base import Base  # noqa: E402
+from app.infrastructure.db import models  # noqa: E402,F401
 
 target_metadata = Base.metadata
 
