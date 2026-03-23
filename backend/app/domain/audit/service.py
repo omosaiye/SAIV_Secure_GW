@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from uuid import uuid4
 
 from sqlalchemy.orm import Session
@@ -27,3 +28,8 @@ def emit_audit_event(
     )
     session.add(event)
     return event
+
+
+def list_audit_events(session: Session) -> list[AuditEventRecord]:
+    statement = select(AuditEventRecord).order_by(AuditEventRecord.created_at, AuditEventRecord.id)
+    return list(session.scalars(statement))
