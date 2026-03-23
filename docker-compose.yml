@@ -1,11 +1,8 @@
-
-
 services:
   api:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    container_name: saiv-api
     ports:
       - "8001:8000"
     environment:
@@ -20,7 +17,6 @@ services:
 
   postgres:
     image: postgres:16
-    container_name: saiv-postgres
     environment:
       POSTGRES_USER: saiv
       POSTGRES_PASSWORD: saiv
@@ -30,7 +26,6 @@ services:
 
   redis:
     image: redis:7
-    container_name: saiv-redis
     ports:
       - "6379:6379"
 
@@ -38,7 +33,6 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    container_name: saiv-worker
     command: ["dramatiq", "app.workers.worker"]
     environment:
       APP_ENV: local

@@ -1,9 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status
 
-from app.contracts.requests import CreateRequestPayload, RequestAcceptedPayload
-from app.contracts.enums import RequestStatus
+from app.contracts.artifacts import SummaryPayload
+from app.contracts.requests import CreateRequestPayload
+from app.domain.gateway.services import RequestWorkflowService, UnsupportedRequestOutputError
 
 router = APIRouter()
+request_workflow_service = RequestWorkflowService()
 
 
 @router.get("")
@@ -12,10 +14,11 @@ def list_requests() -> dict[str, list]:
 
 
 @router.post("")
-def create_request(payload: CreateRequestPayload) -> RequestAcceptedPayload:
-    return RequestAcceptedPayload(
-        request_id="req_stub_001",
-        status=RequestStatus.ACCEPTED,
-        route_status="pending_decision",
-        message="Request accepted for policy-controlled processing.",
-    )
+async def create_request(payload: CreateRequestPayload) -> SummaryPayload:
+    try:
+        return await request_workflow_service.process_summary_request(payload)
+    except UnsupportedRequestOutputError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
